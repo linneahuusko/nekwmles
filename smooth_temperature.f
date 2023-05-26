@@ -1,10 +1,12 @@
-!> @brief Rough log law for temperature
+!> @brief Smooth log law for temperature
+!> @author Linnea Huusko May 2023, based on rough_temperature by Timofey Mukha
       subroutine wmles_set_heat_flux(i)
       implicit none
 
       include 'SIZE'
       include 'FRAMELP'
       include 'WMLES'
+      include 'INPUT'
 
       ! sampling height
       real h
@@ -15,10 +17,10 @@
       ! the indices of the gll point
       integer i, ix, iy, iz, ie
 
-      real utau
+      real u,uplus,y,yplus,utau
 
       ! log law parameters
-      real kappa, logb, z1
+      real kappa, C
 
       ! dummy variables for retrieving parameters
       integer itmp
@@ -26,10 +28,13 @@
       character*20 ctmp
 !-----------------------------------------------------------------------
 
-      ! assign kappa and B and z1
+      ! assign kappa and C
       call rprm_rp_get(itmp,kappa,ltmp,ctmp,wmles_logkappa_id,rpar_real)
-      call rprm_rp_get(itmp,logb,ltmp,ctmp,wmles_logb_id,rpar_real)
-      call rprm_rp_get(itmp,z1,ltmp,ctmp,wmles_z1_id,rpar_real)
+      ! call rprm_rp_get(itmp,logb,ltmp,ctmp,wmles_logb_id,rpar_real) ! modify this
+
+      C = 1    ! temporary value until we make this a parameter
+      ! (this value is the estimated y-intercept in figure 1a of
+      ! Pirozzoli et al. 2016)
 
       h = wmles_sampling_h(i)
 
@@ -39,6 +44,9 @@
      $       wmles_tau(i, 3)**2
       utau = sqrt(sqrt(utau))
 
+      uplus = u/utau
+      yplus = y*utau/param(2)
+
       th = wmles_solh(i, 4)
 
       if (wmles_ifviscosity) then
@@ -47,7 +55,6 @@
         ts = wmles_surface_temp
       endif
 
-
-      wmles_q(i) = kappa*utau*(ts - th)/log(h/z1)
+      wmles_q(i) = uplus*(ts - th)/(1/kappa * log(yplus) + C)
 
       end
