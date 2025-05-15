@@ -30,8 +30,8 @@
       ! log law parameters
       real kappa, z0, z1
 
-      ! similarity law for velocity
-      real similarity_law
+      ! similarity law for velocity and heat
+      real similarity_law, similarity_law_q
 
       ! dummy variables for retrieving parameters
       integer itmp
@@ -85,9 +85,13 @@
 
 
       if (ISTEP .gt. 3) then
-        ! q is known
-        q = wmles_q(i)
-        rib = -g*h/th*q/(magvh**3*kappa**2)
+        if (temperature_forcing) then
+          q = kappa*utau*(ts - th)/log(h/z1)
+          rib = g*h/th*(th - ts)/magvh**2
+        else
+          q = wmles_q(i)
+          rib = -g*h/th*q/(magvh**3*kappa**2)
+        endif
 
         ! Obukhov l based on the previous-step utau
         l_obukhov = -(wmles_theta0*utau**3)/(kappa*g*q)
@@ -109,12 +113,22 @@ c        !write(*,*) "ERR",  abs(l_old - l_obukhov)/l_obukhov
           fd_h = 1e-3*l_obukhov
           l_upper = l_obukhov + fd_h
           l_lower = l_obukhov - fd_h
+          if (temperature_forcing) then
+            f = (rib - h/l_obukhov/similarity_law(l_obukhov, h, z0)**3)
 
-          f = (rib - h/l_obukhov/similarity_law(l_obukhov, h, z0)**3)
+            dfdl = (-h/l_upper/similarity_law(l_upper, h, z0)**3)
+            dfdl = dfdl + (h/l_lower/similarity_law(l_lower, h, z0)**3)
+            dfdl = dfdl/(2*fd_h)
+          else
+            f = (rib - h/l_obukhov*similarity_law_q(l_obukhov, h, z0)
+     $          /similarity_law(l_obukhov, h, z0)**2)
 
-          dfdl = (-h/l_upper/similarity_law(l_upper, h, z0)**3)
-          dfdl = dfdl + (h/l_lower/similarity_law(l_lower, h, z0)**3)
-          dfdl = dfdl/(2*fd_h)
+            dfdl = (-h/l_upper*similarity_law_q(l_upper, h, z0)
+     $             /similarity_law(l_upper, h, z0)**2)
+            dfdl = dfdl + (h/l_lower*similarity_law(l_lower, h, z0)
+     $             /similarity_law(l_lower, h, z0)**2)
+            dfdl = dfdl/(2*fd_h)
+          endif
 
           l_obukhov = l_obukhov - f/dfdl
 c          write(*,*) l_backup, l_obukhov, count, rib
@@ -123,6 +137,9 @@ c          write(*,*) l_backup, l_obukhov, count, rib
           ! consider N-R to be diverged
           if (abs(l_obukhov) .gt. 20000 .or.
      $        abs(l_obukhov) .lt. 1e-5) then
+            if (i.eq.1) then
+              write(*,*) "l_obukhov = ", l_obukhov
+            endif
             count = 20
           end if
         enddo
@@ -137,6 +154,10 @@ c          write(*,*) l_backup, l_obukhov, count, rib
         ! compute u* with the new obukhov length
         utau = kappa*magvh/similarity_law(l_obukhov, h, z0)
 
+        if (temperature_forcing) then
+          q = kappa*utau*(ts - th)/similarity_law_q(l_obukhov, h, z0)
+        endif
+
       endif
 
       ! Assign tau proportional to the velocity magnitudes at
@@ -144,6 +165,7 @@ c          write(*,*) l_backup, l_obukhov, count, rib
       wmles_tau(i, 1) = -utau**2*wmles_solh(i, 1)/magvh
       wmles_tau(i, 2) = 0 !-utau**2*wmles_solh(i, 2)/magvh !***
       wmles_tau(i, 3) = -utau**2*wmles_solh(i, 3)/magvh
+      wmles_q(i) = q
       end
 
 
@@ -161,6 +183,19 @@ c          write(*,*) l_backup, l_obukhov, count, rib
 
       end
 
+!> @brief Compute correction for the q log law in the convective case
+      real function correction_q(z, l)
+      implicit none
+
+      real z, l, xi, pi
+!-----------------------------------------------------------------------
+
+      pi = 4*atan(1.0)
+      xi = (1.0 - 16.0*z/l)**0.25
+      correction_q = 2*log(0.5*(1 + xi**2))
+
+      end
+
 !> @brief Compute the similarity law for velocity
       real function similarity_law(l_obukhov, h, z0)
       implicit none
@@ -170,6 +205,19 @@ c          write(*,*) l_backup, l_obukhov, count, rib
 !-----------------------------------------------------------------------
 
       similarity_law = log(h/z0) - correction(h, l_obukhov)
+     $                           + correction(z0, l_obukhov)
+
+      end
+
+!> @brief Compute the similarity law for heat
+      real function similarity_law_q(l_obukhov, h, z0)
+      implicit none
+
+      real l_obukhov, h, z0
+      real correction
+!-----------------------------------------------------------------------
+
+      similarity_law_q = log(h/z0) - correction(h, l_obukhov)
      $                           + correction(z0, l_obukhov)
 
       end
