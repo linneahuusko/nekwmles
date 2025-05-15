@@ -114,12 +114,6 @@ c        !write(*,*) "ERR",  abs(l_old - l_obukhov)/l_obukhov
           l_upper = l_obukhov + fd_h
           l_lower = l_obukhov - fd_h
           if (temperature_forcing) then
-            f = (rib - h/l_obukhov/similarity_law(l_obukhov, h, z0)**3)
-
-            dfdl = (-h/l_upper/similarity_law(l_upper, h, z0)**3)
-            dfdl = dfdl + (h/l_lower/similarity_law(l_lower, h, z0)**3)
-            dfdl = dfdl/(2*fd_h)
-          else
             f = (rib - h/l_obukhov*similarity_law_q(l_obukhov, h, z0)
      $          /similarity_law(l_obukhov, h, z0)**2)
 
@@ -127,6 +121,12 @@ c        !write(*,*) "ERR",  abs(l_old - l_obukhov)/l_obukhov
      $             /similarity_law(l_upper, h, z0)**2)
             dfdl = dfdl + (h/l_lower*similarity_law(l_lower, h, z0)
      $             /similarity_law(l_lower, h, z0)**2)
+            dfdl = dfdl/(2*fd_h)
+          else
+            f = (rib - h/l_obukhov/similarity_law(l_obukhov, h, z0)**3)
+
+            dfdl = (-h/l_upper/similarity_law(l_upper, h, z0)**3)
+            dfdl = dfdl + (h/l_lower/similarity_law(l_lower, h, z0)**3)
             dfdl = dfdl/(2*fd_h)
           endif
 
