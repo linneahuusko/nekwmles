@@ -214,10 +214,10 @@ c          write(*,*) l_backup, l_obukhov, count, rib
       implicit none
 
       real l_obukhov, h, z0
-      real correction
+      real correction_q
 !-----------------------------------------------------------------------
 
-      similarity_law_q = log(h/z0) - correction(h, l_obukhov)
-     $                           + correction(z0, l_obukhov)
+      similarity_law_q = log(h/z0) - correction_q(h, l_obukhov)
+     $                           + correction_q(z0, l_obukhov)
 
       end
