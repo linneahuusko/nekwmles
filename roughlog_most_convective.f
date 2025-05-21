@@ -65,14 +65,11 @@
       ! Temperature
       th = wmles_solh(i, 4)
 
-      ! ts =erature
+      ! ts = surface temperature
       if (wmles_ifviscosity) then
         ts = wmles_solh(i, 5) !not actually supported yet!
       else
         ts = wmles_surface_temp
-        ! if (i .eq. 1) then
-        !   write(*,*) "surface temp", ts
-        ! endif
       endif
 
       ! Get uncorrected utau for a first guess other wise from last
@@ -85,12 +82,10 @@
       else
         utau = magvh*kappa/log(h/z0)
       end if
-      ! write(*,*) "utau", utau, magvh
       ! utau = magvh*kappa/log(h/z0)
 
       if (temperature_forcing) then
         q = kappa*utau*(ts - th)/log(h/z1)
-        ! write(*,*) "heat flux", q, utau, ts, th
       else
         q = wmles_q(i)
       endif
@@ -100,7 +95,6 @@
         if (temperature_forcing) then
           q = kappa*utau*(ts - th)/log(h/z1)
           rib = g*h/th*(th - ts)/magvh**2
-          ! write(*,*) "Heat flux", q, utau, ts, th
         else
           q = wmles_q(i)
           rib = -g*h/th*q/(magvh**3*kappa**2)
@@ -130,18 +124,11 @@ c        !write(*,*) "ERR",  abs(l_old - l_obukhov)/l_obukhov
             if (temperature_forcing) then
               f=(rib - h/l_obukhov*similarity_law_q(l_obukhov, h, z0)
      $          /similarity_law(l_obukhov, h, z0)**2)
-    !           write(*,*) "rib =", rib, "l =", l_obukhov
-    !           write(*,*) "f = ", f
-    !           write(*,*) "sim_q =",similarity_law_q(l_obukhov, h, z0),
-    !  $                "sim_u = ", similarity_law(l_obukhov, h, z0)
               dfdl = (-h/l_upper*similarity_law_q(l_upper, h, z0)
      $             /similarity_law(l_upper, h, z0)**2)
-              ! write(*,*) "dfdl1 = ", dfdl
-              dfdl=dfdl + (h/l_lower*similarity_law_q(l_lower, h, z0) ! I found a typo here, now it always converges but for very large l_obukhov !!!
+              dfdl=dfdl + (h/l_lower*similarity_law_q(l_lower, h, z0)
      $             /similarity_law(l_lower, h, z0)**2)
-              ! write(*,*) "dfdl2 = ", dfdl
               dfdl = dfdl/(2*fd_h)
-              ! write(*,*) "dfdl3 = ", dfdl
             else
               f = (rib - h/l_obukhov/
      $        similarity_law(l_obukhov, h, z0)**3)
@@ -154,24 +141,11 @@ c        !write(*,*) "ERR",  abs(l_old - l_obukhov)/l_obukhov
 
             l_obukhov = l_obukhov - f/dfdl
 
-            ! write(*,*) l_backup, l_obukhov, count, rib
-            ! write(*,*) f, dfdl, fd_h
-            ! write(*,*) ""
-            ! write(*,*) ""
-            ! write(*,*) ""
-            ! write(*,*) ts, th, q
-
-            ! if (i.eq.1) then
-            !   write(*,*) "l_obukhov = ", l_obukhov, count
-            ! endif
             ! This is an adhoc upper bound for L, at which point we
             ! consider N-R to be diverged
             if (abs(l_obukhov) .gt. 20000 .or.
      $        abs(l_obukhov) .lt. 1e-5) then
-              ! count = 20
-              ! write(*,*) "Too large/small :(", l_obukhov
-              ! write(*,*) "rib = ", rib, "utau =", utau
-              ! write(*,*) "f =", f, "dfdl =", dfdl, "f/dfdl =", f/dfdl
+              count = 20
             end if
           enddo
         else
@@ -217,7 +191,7 @@ c        !write(*,*) "ERR",  abs(l_old - l_obukhov)/l_obukhov
       xi = (1.0 - 16.0*z/l)**0.25
       correction = 2*log(0.5*(1 + xi)) + log(0.5*(1 + xi**2)) -
      $             2*atan(xi) + pi/2
-      ! write(*,*) "correction", correction
+
       end
 
 !> @brief Compute correction for the q log law in the convective case
@@ -230,7 +204,7 @@ c        !write(*,*) "ERR",  abs(l_old - l_obukhov)/l_obukhov
       pi = 4*atan(1.0)
       xi = (1.0 - 16.0*z/l)**0.25
       correction_q = 2*log(0.5*(1 + xi**2))
-      ! write(*,*) "correction_q", correction_q
+
       end
 
 !> @brief Compute the similarity law for velocity
@@ -244,8 +218,6 @@ c        !write(*,*) "ERR",  abs(l_old - l_obukhov)/l_obukhov
       similarity_law = log(h/z0) - correction(h, l_obukhov)
      $                           + correction(z0, l_obukhov)
 
-    !   write(*,*) "correction", correction(h, l_obukhov),
-    !  $ correction(z0, l_obukhov)
       end
 
 !> @brief Compute the similarity law for heat
@@ -258,8 +230,5 @@ c        !write(*,*) "ERR",  abs(l_old - l_obukhov)/l_obukhov
 
       similarity_law_q = log(h/z1) - correction_q(h, l_obukhov)
      $                           + correction_q(z1, l_obukhov)
-
-    !   write(*,*) "correction_q", correction_q(h, l_obukhov),
-    !  $ correction_q(z1, l_obukhov)
 
       end
