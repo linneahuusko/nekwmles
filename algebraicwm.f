@@ -121,25 +121,36 @@
 
       endif
 
-      ! utau, u, v, w, q, L, t, ts
+      ! utau, u, v, w, q, L, Lmin, Lmax, t, ts
       if (nid .eq. 0) then
         open(unit=60, file='wmles.dat', position='append')
         write(60,*) time, ",", utau, ",", total(1)/totalarea, ",",
      $       total(2)/totalarea, ",", total(3)/totalarea, ",",
      $       total(9)/totalarea, ",", total(11)/totalarea, ",",
+     $       total(12), ",", total(13), ",",
      $       total(4)/totalarea, ",", total(5)/totalarea
-!     , ",", total(12),
-!     $       ",", total(13)
         close(60)
       endif
 
-!      if (nid .eq. 0) then
-!        open(unit=61, file='wmles_tau.dat', position='append')
-!        write(61,*) time, ",", utau, ",",
-!     $       total(1)/totalarea, ",", total(2)/totalarea,
-!     $       ",", total(3)/totalarea
-!        close(61)
-!      endif
+
+      if (nid .eq. 0) then ! WHY DOES THIS NOT WORK??? :(
+        open(unit=61, file='ts.dat', position='append')
+          write(61,*) time, ",", wmles_q(:)
+        close(61)
+      endif
+
+    !   if (nid .eq. 0) then
+    !     open(unit=62, file='th.dat', position='append')
+    !       write(62,*) time, ",", wmles_solh(20, 4)
+    !     close(62)
+    !   endif
+
+    !   if (nid .eq. 0) then
+    !     open(unit=63, file='utau.dat', position='append')
+    !       write(63,*) time, ",", sqrt(sqrt(wmles_tau(30, 1)**2 +
+    !  $                wmles_tau(30, 3)**2))
+    !     close(63)
+    !   endif
 
       end subroutine
 !=======================================================================
