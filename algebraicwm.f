@@ -74,7 +74,7 @@
       real glmax, glmin
 
       ! just a work array
-      real total(13)
+      real total(14)
 
       real totalarea, utau
 
@@ -100,6 +100,7 @@
       total(11) = glsc2(wmles_lobukhov, wmles_areas, nbp)
       total(12) = glmin(wmles_lobukhov, nbp)
       total(13) = glmax(wmles_lobukhov, nbp)
+      total(14) = glsc2(wmles_ri, wmles_areas, nbp)
 
       utau = sqrt(sqrt((total(6)/totalarea)**2 +
      $                 (total(7)/totalarea)**2 +
@@ -117,40 +118,22 @@
      $    total(5)/totalarea
         write(*,*) "[WMLES] average L obukhov =", total(11)/totalarea,
      $             total(12), total(13)
+        write(*,*) "[WMLES] average Ri =", total(14)/totalarea
         endif
 
       endif
 
-      ! utau, u, v, w, q, L, Lmin, Lmax, t, ts
+      ! utau, u, v, w, q, L, Lmin, Lmax, t, ts, Ri
       if (nid .eq. 0) then
         open(unit=60, file='wmles.dat', position='append')
         write(60,*) time, ",", utau, ",", total(1)/totalarea, ",",
      $       total(2)/totalarea, ",", total(3)/totalarea, ",",
      $       total(9)/totalarea, ",", total(11)/totalarea, ",",
      $       total(12), ",", total(13), ",",
-     $       total(4)/totalarea, ",", total(5)/totalarea
+     $       total(4)/totalarea, ",", total(5)/totalarea, ",",
+     $       total(14)/totalarea
         close(60)
       endif
-
-
-      if (nid .eq. 0) then ! WHY DOES THIS NOT WORK??? :(
-        open(unit=61, file='ts.dat', position='append')
-          write(61,*) time, ",", wmles_q(:)
-        close(61)
-      endif
-
-    !   if (nid .eq. 0) then
-    !     open(unit=62, file='th.dat', position='append')
-    !       write(62,*) time, ",", wmles_solh(20, 4)
-    !     close(62)
-    !   endif
-
-    !   if (nid .eq. 0) then
-    !     open(unit=63, file='utau.dat', position='append')
-    !       write(63,*) time, ",", sqrt(sqrt(wmles_tau(30, 1)**2 +
-    !  $                wmles_tau(30, 3)**2))
-    !     close(63)
-    !   endif
 
       end subroutine
 !=======================================================================
