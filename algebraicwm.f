@@ -129,7 +129,7 @@
 
       endif
 
-      ! utau, u, v, w, q, L, Lmin, Lmax, t, ts, Ri
+      ! utau, u, v, w, q, q_min, q_max, L, Lmin, Lmax, t, ts, Ri, Ri_min, Ri_max
       if (nid .eq. 0) then
         open(unit=60, file='wmles.dat', position='append')
         write(60,*) time, ",", utau, ",", total(1)/totalarea, ",",
