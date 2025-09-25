@@ -204,13 +204,24 @@
             l_old = l_obukhov
             count = count + 1
             if (wmles_forcing_type .eq. surface_temperature) then
+              if (ISTEP .gt. 373) then
+                write(*,*) ISTEP, i, "LOOP A, rib =", rib,"L =",
+     $            l_obukhov
+     $           ,"sim_q =",similarity_law_q_stable(l_obukhov, h, z1)
+     $           ,"sim_u =",similarity_law_u_stable(l_obukhov, h, z0)
+                endif
               f = rib - h/l_obukhov*
-     $              similarity_law_q_stable(l_obukhov, h, z0)/
+     $              similarity_law_q_stable(l_obukhov, h, z1)/
      $              similarity_law_u_stable(l_obukhov, h, z0)**2
-
+              if (ISTEP .gt. 373) then
+                write(*,*) ISTEP, i, "LOOP B, f =", f
+              endif
               dfdl = ((h*log(h/z0)*(2*a*h - b*h + l_obukhov*log(h/z0)))/
      $            (b*h + l_obukhov*log(h/z0))**3)
-
+              if (ISTEP .gt. 373) then
+                write(*,*) ISTEP, i, "LOOP C, dfdl =", dfdl
+                write(*,*) ISTEP, i, "LOOP D, count =", count
+              endif
             elseif (wmles_forcing_type .eq. surface_heat_flux) then
               write(*,*) "Not implemented yet!"
               call exitt
@@ -298,7 +309,9 @@
         endif
 
       endif
-      write(*,*) " "
+      if (ISTEP .gt. 373) then
+        write(*,*) " "
+      endif
       wmles_ustar(i) = utau
       wmles_local_index(i) = i
       ! if (abs(q) .gt. 5) then
