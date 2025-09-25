@@ -207,11 +207,11 @@
               if (ISTEP .gt. 373) then
                 write(*,*) ISTEP, i, "LOOP A, rib =", rib,"L =",
      $            l_obukhov
-     $           ,"sim_q =",similarity_law_q_stable(l_obukhov, h, z1)
+     $           ,"sim_q =",similarity_law_q_stable(l_obukhov, h, z0)
      $           ,"sim_u =",similarity_law_u_stable(l_obukhov, h, z0)
                 endif
               f = rib - h/l_obukhov*
-     $              similarity_law_q_stable(l_obukhov, h, z1)/
+     $              similarity_law_q_stable(l_obukhov, h, z0)/
      $              similarity_law_u_stable(l_obukhov, h, z0)**2
               if (ISTEP .gt. 373) then
                 write(*,*) ISTEP, i, "LOOP B, f =", f
