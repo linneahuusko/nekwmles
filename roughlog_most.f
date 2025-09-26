@@ -202,6 +202,9 @@
      $           .and. (count .lt. 20))
 
             l_old = l_obukhov
+            if (ISTEP .gt. 373) then
+                write(*,*) ISTEP, i, "l_old =", l_old
+            endif
             count = count + 1
             if (wmles_forcing_type .eq. surface_temperature) then
               if (ISTEP .gt. 373) then
