@@ -7,7 +7,7 @@
       include 'WMLES'
 
       ! sampling height
-      real h 
+      real h
 
       ! the indices of the gll point
       integer i, ix, iy, iz, ie
@@ -30,7 +30,7 @@
       call rprm_rp_get(itmp,kappa,ltmp,ctmp,wmles_logkappa_id,rpar_real)
       call rprm_rp_get(itmp,logb,ltmp,ctmp,wmles_logb_id,rpar_real)
       call rprm_rp_get(itmp,z0,ltmp,ctmp,wmles_z0_id,rpar_real)
-      
+
       ix = wmles_indices(i, 1)
       iy = wmles_indices(i, 2)
       iz = wmles_indices(i, 3)
@@ -43,8 +43,11 @@
      $        wmles_solh(i, 2)**2 +
      $        wmles_solh(i, 3)**2
       magvh = sqrt(magvh)
-     
+
       utau = (magvh - logb)*kappa/log(h/z0)
+      ! write(*,*) "utau = ", utau
+
+      wmles_ustar(i) = utau
 
       ! Assign proportional to the velocity magnitudes at
       ! the sampling point
@@ -53,4 +56,3 @@
       wmles_tau(i, 3) = -utau**2*wmles_solh(i, 3)/magvh
 
       end
-
