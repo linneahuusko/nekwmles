@@ -15,7 +15,7 @@ c     initialisation flag
 
 c     Runtime parameter part
 c     section id
-      integer wmles_sec_id  
+      integer wmles_sec_id
 c     kappa in the log law
       integer wmles_logkappa_id
 c     B in the log law
@@ -24,7 +24,7 @@ c     z0 in the rough log law and z1 for temperature
       integer wmles_z0_id, wmles_z1_id
 c     inital guess for the wall-shear stress
       integer wmles_guess_id
-c     the boundary id identifying walls on which modelling is applied 
+c     the boundary id identifying walls on which modelling is applied
       integer wmles_bid_id
 c     wether to use wall viscosity or a traction boundary
       integer wmles_ifviscosity_id
@@ -36,19 +36,19 @@ c     whether h is index or distance
       integer wmles_h_is_index_id
 c     reference temperature for abl cases
       integer wmles_theta0_id
-      
+
 c     Timers
 c     total
       integer wmles_tmr_tot_id
 c     sampling
       integer wmles_tmr_sampling_id
-      
-      
-c     wall shear stress       
+
+
+c     wall shear stress
       real wmles_tau(NMAX_BOUNDARY_POINTS, 3)
 c     wall shear stress as a full field, for saving with the statistics
       real wmles_tau_field(lx1, ly1, lz1, lelv, 3)
-c     wall heat flux      
+c     wall heat flux
       real wmles_q(NMAX_BOUNDARY_POINTS)
 c     obukhov length
       real wmles_lobukhov(NMAX_BOUNDARY_POINTS)
