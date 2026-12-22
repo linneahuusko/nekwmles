@@ -6,7 +6,7 @@
       include 'WMLES'
 
       ! sampling height
-      real h 
+      real h
 
       ! linear index for the sampled solution values
       integer i
@@ -31,10 +31,10 @@
      $        wmles_solh(i, 2)**2 +
      $        wmles_solh(i, 3)**2
       magvh = sqrt(magvh)
-      
+
       ! take the stress mag at the previous step as a guess
       ! inital value at simulation start is the GUESS param
-      guess = 
+      guess =
      $  wmles_tau(i, 1)**2 + wmles_tau(i, 2)**2 + wmles_tau(i, 3)**2
 
       ! Double sqrt to get utau.
@@ -70,7 +70,7 @@
       real kappa, B
 
       ! scaled quantities
-      real uplus, yplus 
+      real uplus, yplus
 
       ! dummy variables for retrieving parameters
       integer itmp
@@ -85,7 +85,7 @@
       uplus = u/utau
       yplus = y*utau/param(2)
 
-      wmles_spalding_value = 
+      wmles_spalding_value =
      $  (uplus + exp(-kappa*B)*(exp(kappa*uplus) - 1.0 -
      $   kappa*uplus - 0.5*(kappa*uPlus)**2 -
      $   1./6*(kappa*uPlus)**3) -  yplus)
@@ -111,7 +111,7 @@
       real kappa, B
 
       ! scaled quantities
-      real uplus, yplus 
+      real uplus, yplus
 
       ! dummy variables for retrieving parameters
       integer itmp
@@ -125,7 +125,7 @@
 
       uplus = u/utau
 
-      wmles_spalding_derivative = 
+      wmles_spalding_derivative =
      $  (-y/param(2) - u/utau**2 - kappa*uplus/utau*exp(-kappa*B) *
      $  (exp(kappa*uplus) - 1 - kappa*uplus - 0.5*(kappa*uPlus)**2))
       end

@@ -32,7 +32,7 @@
       call rprm_rp_get(itmp,kappa,ltmp,ctmp,wmles_logkappa_id,rpar_real)
       ! call rprm_rp_get(itmp,logb,ltmp,ctmp,wmles_logb_id,rpar_real) ! modify this
 
-      C = 1    ! temporary value until we make this a parameter
+      C = 0.1    ! temporary value until we make this a parameter
       ! (this value is the estimated y-intercept in figure 1a of
       ! Pirozzoli et al. 2016)
 
@@ -52,7 +52,7 @@
       if (wmles_ifviscosity) then
         ts = wmles_solh(i, 5)
       else
-        ts = wmles_surface_temp
+        ts = wmles_surface_temp(i)
       endif
 
       wmles_q(i) = uplus*(ts - th)/(1/kappa * log(yplus) + C)
